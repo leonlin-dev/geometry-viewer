@@ -60,13 +60,18 @@ function mergeConfig(base, overlay) {
     };
 }
 
+function readJsonStrippingBom(filePath) {
+    const rawText = fs.readFileSync(filePath, 'utf-8').replace(/^\uFEFF/, '');
+    return JSON.parse(rawText);
+}
+
 export function loadViewerConfig(opts = {}) {
     if (_cached && !opts.force && !opts.configPath && !opts.cwd) return _cached;
     const rootDir = opts.cwd || process.cwd();
     const configPath = opts.configPath ?? path.resolve(rootDir, 'viewer.config.json');
     let raw;
     try {
-        raw = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+        raw = readJsonStrippingBom(configPath);
     } catch (e) {
         if (e && e.code === 'ENOENT') {
             console.warn(`[viewer-config] ${configPath} not found; using built-in default.`);
@@ -83,7 +88,7 @@ export function loadViewerConfig(opts = {}) {
         ?? path.resolve(path.dirname(configPath), 'viewer.config.local.json');
     if (overlayPath && fs.existsSync(overlayPath)) {
         try {
-            const overlay = JSON.parse(fs.readFileSync(overlayPath, 'utf-8'));
+            const overlay = readJsonStrippingBom(overlayPath);
             raw = mergeConfig(raw, overlay);
         } catch (e) {
             throw new Error(`[viewer-config] ${overlayPath} is not valid JSON: ${e.message}`);
