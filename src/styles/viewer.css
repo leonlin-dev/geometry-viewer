@@ -150,6 +150,86 @@ body {
     color: #fff;
 }
 
+.variant-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1976d2;
+    padding: 0 8px;
+    letter-spacing: 0.4px;
+    user-select: none;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    background: #e3ecff;
+    border-right: 1px solid #cfd8ea;
+    white-space: nowrap;
+}
+
+.variant-group-sep {
+    border-left: 2px solid #b5c3dc;
+}
+
+.variant-help-btn {
+    border: none;
+    border-left: 1px solid #d5d5d5;
+    background: #e8e8e8;
+    color: #444;
+    font-size: 12px;
+    font-weight: 700;
+    width: 28px;
+    height: 100%;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.variant-help-btn:hover {
+    background: #dbe3f5;
+    color: #1976d2;
+}
+
+.variant-legend-popover {
+    display: none;
+    position: fixed;
+    top: 52px;
+    right: 16px;
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid #d0d7e2;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    z-index: 500;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #222;
+}
+
+.variant-legend-popover.visible {
+    display: block;
+}
+
+.variant-legend-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #1a1a1a;
+    border-bottom: 1px solid #e5e8ef;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+}
+
+.variant-legend-row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.variant-legend-row strong {
+    color: #1976d2;
+}
+
 /* Generic Left Case Inspector Panel */
 .info-panel {
     position: absolute;

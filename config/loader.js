@@ -172,12 +172,13 @@ export function getRuntimeConfig(opts = {}) {
     if (cfg.mode === 'directory') {
         const profiles = {};
         for (const [name, p] of Object.entries(cfg.profiles || {})) {
+            const grp = p.variant_group || p.group;
             profiles[name] = {
                 label: p.label || name,
                 description: p.description || '',
                 url_prefix: p.url_prefix || `/data/${name}`,
                 manifest_path: p.manifest_path || 'manifest.json',
-                ...(p.variant_group ? { variant_group: p.variant_group } : {})
+                ...(grp ? { variant_group: grp } : {})
             };
         }
         return {

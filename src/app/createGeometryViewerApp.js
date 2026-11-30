@@ -74,6 +74,7 @@ export class GeometryViewerApp {
         this.errorCatalog = options.errorCatalog || null;
         this.tagStyles = options.tagStyles || {};
         this.infoRenderer = options.infoRenderer || null;
+        this.variantLegend = options.variantLegend || null;
 
         if (Array.isArray(options.adapters)) {
             options.adapters.forEach((entry) => {
@@ -247,20 +248,80 @@ export class GeometryViewerApp {
         wrap.style.display = 'flex';
         wrap.innerHTML = '';
 
-        const labelSpan = document.createElement('span');
-        labelSpan.className = 'variant-label';
-        labelSpan.textContent = this.options.variantLabel || 'Source:';
-        wrap.appendChild(labelSpan);
+        const hasGroups = entries.some(([, p]) => !!(p.variant_group || p.group));
+        if (!hasGroups) {
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'variant-label';
+            labelSpan.textContent = this.options.variantLabel || 'Source:';
+            wrap.appendChild(labelSpan);
+        }
 
+        const groups = [];
+        const groupMap = new Map();
         for (const [name, p] of entries) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'variant-btn';
-            btn.dataset.variant = name;
-            btn.textContent = p.label || name;
-            if (p.description) btn.title = p.description;
-            btn.addEventListener('click', () => this._switchDataProfile(name));
-            wrap.appendChild(btn);
+            const gKey = hasGroups ? (p.variant_group || p.group || 'Other') : '__all__';
+            if (!groupMap.has(gKey)) {
+                const arr = [];
+                groupMap.set(gKey, arr);
+                groups.push([gKey, arr]);
+            }
+            groupMap.get(gKey).push([name, p]);
+        }
+
+        groups.forEach(([gKey, items], gIdx) => {
+            if (hasGroups) {
+                const grpLabel = document.createElement('span');
+                grpLabel.className = `variant-group-label${gIdx > 0 ? ' variant-group-sep' : ''}`;
+                grpLabel.textContent = gKey;
+                wrap.appendChild(grpLabel);
+            }
+            for (const [name, p] of items) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'variant-btn';
+                btn.dataset.variant = name;
+                btn.textContent = p.label || name;
+                if (p.description) btn.title = p.description;
+                btn.addEventListener('click', () => this._switchDataProfile(name));
+                wrap.appendChild(btn);
+            }
+        });
+
+        if (this.variantLegend && typeof document !== 'undefined') {
+            const helpBtn = document.createElement('button');
+            helpBtn.type = 'button';
+            helpBtn.className = 'variant-help-btn';
+            helpBtn.textContent = '?';
+            helpBtn.title = this.variantLegend.title || 'Naming rule';
+
+            let popover = document.getElementById('variant-legend-popover');
+            if (!popover) {
+                popover = document.createElement('div');
+                popover.id = 'variant-legend-popover';
+                popover.className = 'variant-legend-popover';
+                document.body.appendChild(popover);
+            }
+            const title = this.variantLegend.title || 'Naming Rule';
+            const rules = Array.isArray(this.variantLegend.rules) ? this.variantLegend.rules : [];
+            popover.innerHTML = `<div class="variant-legend-title">${title}</div>`
+                + rules.map((r) =>
+                    `<div class="variant-legend-row"><strong>${r.key}</strong><span>${r.value}</span></div>`
+                ).join('');
+
+            const togglePopover = (e) => {
+                e.stopPropagation();
+                popover.classList.toggle('visible');
+            };
+            helpBtn.addEventListener('click', togglePopover);
+            if (!popover._outsideWired) {
+                popover._outsideWired = true;
+                document.addEventListener('click', (e) => {
+                    if (e.target !== helpBtn && !popover.contains(e.target)) {
+                        popover.classList.remove('visible');
+                    }
+                });
+            }
+            wrap.appendChild(helpBtn);
         }
     }
 
