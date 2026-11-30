@@ -1,0 +1,68 @@
+{
+  "version": "2.0",
+  "metadata": {
+    "id": "parametric_surface_demo",
+    "name": "Parametric Bicubic NURBS Patch",
+    "description": "Self-contained canonical v2 NURBS surface patch with boundary curves.",
+    "tags": ["nurbs:surface", "nurbs:curve"]
+  },
+  "geometry": {
+    "type": "NurbsPatch",
+    "nurbs": {
+      "curves": [
+        {
+          "label": "boundary_bottom",
+          "type": "section",
+          "degree": 2,
+          "knots": [0, 0, 0, 1, 1, 1],
+          "control_points": [
+            [-1.5, 0.0, 0.0, 1.0],
+            [0.0, 0.8, 0.0, 1.0],
+            [1.5, 0.0, 0.0, 1.0]
+          ],
+          "dim": 4
+        },
+        {
+          "label": "boundary_top",
+          "type": "section",
+          "degree": 2,
+          "knots": [0, 0, 0, 1, 1, 1],
+          "control_points": [
+            [-1.5, 0.0, 2.5, 1.0],
+            [0.0, -0.6, 2.5, 1.0],
+            [1.5, 0.0, 2.5, 1.0]
+          ],
+          "dim": 4
+        }
+      ],
+      "surfaces": [
+        {
+          "label": "SaddlePatch",
+          "degree_u": 2,
+          "degree_v": 2,
+          "knots_u": [0, 0, 0, 1, 1, 1],
+          "knots_v": [0, 0, 0, 1, 1, 1],
+          "control_points": [
+            -1.5, 0.0, 0.0, 1.0,   0.0, 0.8, 0.0, 1.0,   1.5, 0.0, 0.0, 1.0,
+            -1.2, 0.1, 1.25, 1.0,  0.0, 0.2, 1.25, 1.0,  1.2, 0.1, 1.25, 1.0,
+            -1.5, 0.0, 2.5, 1.0,   0.0, -0.6, 2.5, 1.0,  1.5, 0.0, 2.5, 1.0
+          ],
+          "dim": 4,
+          "color": "#2196f3",
+          "opacity": 0.78
+        }
+      ]
+    }
+  },
+  "audit": {
+    "metrics": {
+      "max_fit_error": 1.42e-14,
+      "mean_curvature": 0.312
+    },
+    "tolerances": {
+      "position_tol": 1.0e-6
+    },
+    "warnings": [],
+    "errors": []
+  }
+}

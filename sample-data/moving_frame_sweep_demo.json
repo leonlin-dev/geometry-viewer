@@ -1,0 +1,51 @@
+{
+  "version": "2.0",
+  "metadata": {
+    "id": "moving_frame_sweep_demo",
+    "name": "Helical Moving Frame Field (RMF)",
+    "description": "Canonical v2 moving frame field along a curved spine for FramesInspectorPanel.",
+    "tags": ["frames:rmf", "nurbs:curve"]
+  },
+  "geometry": {
+    "type": "FrameField",
+    "nurbs": {
+      "curves": [
+        {
+          "label": "spine_curve",
+          "type": "spine",
+          "degree": 3,
+          "knots": [0, 0, 0, 0, 1, 1, 1, 1],
+          "control_points": [
+            [0.0, 0.0, 0.0, 1.0],
+            [1.0, 0.6, 0.8, 1.0],
+            [-0.8, 1.2, 1.8, 1.0],
+            [0.4, 0.4, 3.0, 1.0]
+          ],
+          "dim": 4
+        }
+      ],
+      "surfaces": []
+    },
+    "frames": {
+      "type": "RMF",
+      "stations": [
+        { "u": 0.0, "origin": [0.0, 0.0, 0.0], "tangent": [0.707, 0.424, 0.566], "normal": [-0.514, 0.857, 0.0], "binormal": [-0.485, -0.291, 0.824] },
+        { "u": 0.25, "origin": [0.32, 0.45, 0.62], "tangent": [0.22, 0.65, 0.727], "normal": [-0.94, 0.34, 0.01], "binormal": [-0.25, -0.68, 0.688] },
+        { "u": 0.5, "origin": [0.15, 0.78, 1.35], "tangent": [-0.45, 0.42, 0.788], "normal": [-0.72, -0.69, -0.05], "binormal": [0.52, -0.59, 0.614] },
+        { "u": 0.75, "origin": [-0.15, 0.72, 2.15], "tangent": [-0.08, -0.35, 0.933], "normal": [-0.99, 0.12, -0.04], "binormal": [-0.10, -0.93, -0.355] },
+        { "u": 1.0, "origin": [0.4, 0.4, 3.0], "tangent": [0.62, -0.41, 0.668], "normal": [-0.55, -0.83, -0.02], "binormal": [0.56, -0.35, -0.744] }
+      ]
+    }
+  },
+  "audit": {
+    "metrics": {
+      "station_count": 5,
+      "max_twist_rate": 0.412
+    },
+    "tolerances": {
+      "orthogonality_tol": 1.0e-12
+    },
+    "warnings": [],
+    "errors": []
+  }
+}

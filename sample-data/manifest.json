@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "count": 3,
+  "cases": [
+    {
+      "id": "parametric_surface_demo",
+      "name": "Parametric Bicubic NURBS Patch",
+      "file": "parametric_surface_demo.json",
+      "tags": ["nurbs:surface", "nurbs:curve"],
+      "version": "2.0"
+    },
+    {
+      "id": "moving_frame_sweep_demo",
+      "name": "Helical Moving Frame Field (RMF)",
+      "file": "moving_frame_sweep_demo.json",
+      "tags": ["frames:rmf", "nurbs:curve"],
+      "version": "2.0"
+    },
+    {
+      "id": "scalar_audit_mesh_demo",
+      "name": "Scalar Field & Audit Mesh Demo",
+      "file": "scalar_audit_mesh_demo.json",
+      "tags": ["mesh:tri", "audit:scalar-field"],
+      "version": "2.0"
+    }
+  ]
+}
