@@ -185,7 +185,8 @@ export function getRuntimeConfig(opts = {}) {
             $schema_version: cfg.$schema_version || '1.0',
             mode: 'directory',
             profile: cfg.profile,
-            profiles
+            profiles,
+            ...(cfg.legend ? { legend: cfg.legend } : {})
         };
     }
     const s = cfg.server || {};

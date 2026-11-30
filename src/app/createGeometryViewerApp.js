@@ -74,7 +74,7 @@ export class GeometryViewerApp {
         this.errorCatalog = options.errorCatalog || null;
         this.tagStyles = options.tagStyles || {};
         this.infoRenderer = options.infoRenderer || null;
-        this.variantLegend = options.variantLegend || null;
+        this.variantLegend = this.config.legend || options.variantLegend || null;
 
         if (Array.isArray(options.adapters)) {
             options.adapters.forEach((entry) => {
