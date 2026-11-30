@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://geometry-viewer.dev/schemas/v2/scene_envelope.json",
+  "title": "CanonicalSceneModelEnvelope",
+  "description": "Geometry Viewer Canonical Scene Protocol Specification v2.0",
+  "type": "object",
+  "required": ["version", "geometry"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": ["2.0", "2.0-alpha", "1.0"]
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "source": { "type": "string" },
+        "author": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "mesh": {
+          "type": "object",
+          "properties": {
+            "vertices": {
+              "type": "array",
+              "items": { "type": "number" },
+              "description": "Flat float array of vertex coords [x0,y0,z0, x1,y1,z1, ...]"
+            },
+            "normals": {
+              "type": "array",
+              "items": { "type": "number" },
+              "description": "Flat float array of normal components [nx0,ny0,nz0, ...]"
+            },
+            "indices": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0 },
+              "description": "Triangle vertex indices [i0,i1,i2, ...]"
+            },
+            "colors": {
+              "type": "array",
+              "items": { "type": "number" },
+              "description": "Flat array of vertex RGB colors [r0,g0,b0, ...]"
+            }
+          }
+        },
+        "nurbs": {
+          "type": "object",
+          "properties": {
+            "curves": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["degree", "knots", "control_points"],
+                "properties": {
+                  "degree": { "type": "integer", "minimum": 1 },
+                  "knots": { "type": "array", "items": { "type": "number" } },
+                  "control_points": { "type": "array" },
+                  "dim": { "type": "integer", "enum": [3, 4] },
+                  "label": { "type": "string" },
+                  "color": { "type": ["string", "integer"] },
+                  "is_periodic": { "type": "boolean" }
+                }
+              }
+            },
+            "surfaces": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["degree_u", "degree_v", "knots_u", "knots_v", "control_points"],
+                "properties": {
+                  "degree_u": { "type": "integer", "minimum": 1 },
+                  "degree_v": { "type": "integer", "minimum": 1 },
+                  "knots_u": { "type": "array", "items": { "type": "number" } },
+                  "knots_v": { "type": "array", "items": { "type": "number" } },
+                  "control_points": { "type": "array" },
+                  "dim": { "type": "integer", "enum": [3, 4] },
+                  "label": { "type": "string" },
+                  "color": { "type": ["string", "integer"] },
+                  "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              }
+            },
+            "support_surfaces": {
+              "type": "array",
+              "items": { "type": "object" }
+            }
+          }
+        },
+        "frames": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["RMF", "Frenet", "Custom"] },
+            "stations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["u", "origin", "tangent", "normal", "binormal"],
+                "properties": {
+                  "u": { "type": "number" },
+                  "origin": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "tangent": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "normal": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "binormal": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                }
+              }
+            }
+          }
+        },
+        "scalar_field": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "colormap": { "type": "string" },
+            "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "values": { "type": "array", "items": { "type": "number" } }
+          }
+        },
+        "debugMarkers": {
+          "type": "object",
+          "properties": {
+            "singularities": { "type": "array" }
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "properties": {
+        "metrics": { "type": "object" },
+        "tolerances": { "type": "object" },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": ["integer", "object"]
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Optional app-specific payload bag forwarded to registered plugins."
+    }
+  }
+}
