@@ -74,7 +74,7 @@ export class BaseAdapter {
                 file: relFile || `${caseId}.json`,
                 tags: Array.isArray(item.tags)
                     ? item.tags
-                    : (item.status ? [String(item.status)] : []),
+                    : ((item.status || item.verdict) ? [String(item.status || item.verdict)] : []),
                 version: item.version || '2.0'
             };
         });

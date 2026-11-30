@@ -172,6 +172,31 @@ export function geometryViewerVitePlugin(options = {}) {
     const cfg = loadViewerConfig(loaderOpts);
     const runtimeCfg = getRuntimeConfig(loaderOpts);
 
+    function mountBridge(server) {
+        if (cfg.mode !== 'directory') {
+            console.info(
+                '[geometry-viewer] mode=protocol: static directory bridge disabled; ' +
+                'connect via WebSocket protocol server.'
+            );
+            return;
+        }
+        const profiles = listDirectoryProfiles(loaderOpts);
+        for (const profile of profiles) {
+            if (profile.data_root && !fs.existsSync(profile.data_root)) {
+                console.info(
+                    `[geometry-viewer] data_root not present yet: ${profile.data_root}`
+                );
+            }
+            server.middlewares.use(
+                profile.url_prefix,
+                makeDataBridge(profile, defaultExts, defaultStrategy)
+            );
+            console.info(
+                `[geometry-viewer] profile=${profile.name} ${profile.url_prefix} -> ${profile.data_root}`
+            );
+        }
+    }
+
     return {
         name: 'geometry-viewer-bridge',
         config() {
@@ -193,28 +218,10 @@ export function geometryViewerVitePlugin(options = {}) {
             };
         },
         configureServer(server) {
-            if (cfg.mode !== 'directory') {
-                console.info(
-                    '[geometry-viewer] mode=protocol: static directory bridge disabled; ' +
-                    'connect via WebSocket protocol server.'
-                );
-                return;
-            }
-            const profiles = listDirectoryProfiles(loaderOpts);
-            for (const profile of profiles) {
-                if (profile.data_root && !fs.existsSync(profile.data_root)) {
-                    console.info(
-                        `[geometry-viewer] data_root not present yet: ${profile.data_root}`
-                    );
-                }
-                server.middlewares.use(
-                    profile.url_prefix,
-                    makeDataBridge(profile, defaultExts, defaultStrategy)
-                );
-                console.info(
-                    `[geometry-viewer] profile=${profile.name} ${profile.url_prefix} -> ${profile.data_root}`
-                );
-            }
+            mountBridge(server);
+        },
+        configurePreviewServer(server) {
+            mountBridge(server);
         }
     };
 }
