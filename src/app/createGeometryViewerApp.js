@@ -86,6 +86,10 @@ export class GeometryViewerApp {
         }
 
         this.manifest = [];
+        this._filteredManifest = [];
+        this._renderedCount = 0;
+        this._caseRowByFile = new Map();
+        this._activeCaseRow = null;
         this.currentCase = null;
         this.currentSceneModel = null;
         this.currentCaseData = null;
@@ -477,6 +481,7 @@ export class GeometryViewerApp {
         if (!tagCloud) return;
         tagCloud.innerHTML = '';
         const sortedTags = Array.from(allTags).sort();
+        const frag = document.createDocumentFragment();
         sortedTags.forEach((tag) => {
             const btn = document.createElement('button');
             btn.dataset.tag = tag;
@@ -487,8 +492,9 @@ export class GeometryViewerApp {
                 btn.dataset.state = String((parseInt(btn.dataset.state, 10) + 1) % 3);
                 this.updateFilterFromButtons();
             };
-            tagCloud.appendChild(btn);
+            frag.appendChild(btn);
         });
+        tagCloud.appendChild(frag);
         const countEl = document.getElementById('tag-cloud-count');
         if (countEl) countEl.textContent = String(sortedTags.length);
 
@@ -547,10 +553,76 @@ export class GeometryViewerApp {
         });
     }
 
+    _setCaseRowActive(el, active) {
+        if (!el) return;
+        el.style.backgroundColor = active ? '#e3f2fd' : '#fafafa';
+        el.style.borderColor = active ? '#90caf9' : '#ddd';
+    }
+
+    _createCaseRowElement(item) {
+        const div = document.createElement('div');
+        const isActive = !!(this.currentCase && this.currentCase.file === item.file);
+        div.style.cssText = `padding:8px;margin-bottom:5px;border-radius:4px;cursor:pointer;background:${isActive ? '#e3f2fd' : '#fafafa'};border:1px solid ${isActive ? '#90caf9' : '#ddd'};`;
+        let html = `<div style="font-weight:bold;font-size:13px;color:#333;">${item.name}</div>`;
+        if (this.mode === 'protocol' && item.app_id) {
+            html += `<div style="font-size:10px;color:#666;margin-top:2px;">app: ${item.app_id}</div>`;
+        }
+        if (Array.isArray(item.tags) && item.tags.length > 0) {
+            html += '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;">';
+            item.tags.forEach((tag) => {
+                const prefix = tag.split(':')[0];
+                const color = this.tagStyles[prefix] || '#607d8b';
+                html += `<span style="font-size:10px;padding:2px 6px;border-radius:10px;background:${color};color:white;">${tag}</span>`;
+            });
+            html += '</div>';
+        }
+        div.innerHTML = html;
+        div.onclick = () => {
+            if (this.currentCase && this.currentCase.file === item.file) return;
+            const ref = { source: this.mode, id: item.id, file: item.file };
+            if (this.mode === 'protocol') ref.app_id = item.app_id;
+            this.currentCase = ref;
+            if (this._activeCaseRow && this._activeCaseRow !== div) {
+                this._setCaseRowActive(this._activeCaseRow, false);
+            }
+            this._setCaseRowActive(div, true);
+            this._activeCaseRow = div;
+            this.loadData();
+        };
+        if (isActive) this._activeCaseRow = div;
+        this._caseRowByFile.set(item.file, div);
+        return div;
+    }
+
+    _appendCaseBatch(listDiv, batchSize = 120) {
+        if (!listDiv || this._renderedCount >= this._filteredManifest.length) return;
+        const end = Math.min(this._filteredManifest.length, this._renderedCount + batchSize);
+        const frag = document.createDocumentFragment();
+        for (let i = this._renderedCount; i < end; i++) {
+            frag.appendChild(this._createCaseRowElement(this._filteredManifest[i]));
+        }
+        listDiv.appendChild(frag);
+        this._renderedCount = end;
+    }
+
     renderCaseList(filterText) {
         const listDiv = document.getElementById('case-list');
         if (!listDiv) return;
         listDiv.innerHTML = '';
+        listDiv.scrollTop = 0;
+        this._caseRowByFile.clear();
+        this._activeCaseRow = null;
+        this._renderedCount = 0;
+
+        if (!listDiv._scrollWired) {
+            listDiv._scrollWired = true;
+            listDiv.addEventListener('scroll', () => {
+                if (listDiv.scrollTop + listDiv.clientHeight >= listDiv.scrollHeight - 160) {
+                    this._appendCaseBatch(listDiv, 120);
+                }
+            });
+        }
+
         const nameFilter = (this.caseNameFilter || '').toLowerCase().trim();
         const terms = filterText ? filterText.toLowerCase().split(/\s+/).filter(Boolean) : [];
 
@@ -571,6 +643,8 @@ export class GeometryViewerApp {
             return true;
         });
 
+        this._filteredManifest = filtered;
+
         const countEl = document.getElementById('case-list-count');
         const totalEl = document.getElementById('case-list-total');
         const emptyEl = document.getElementById('case-name-filter-empty');
@@ -578,34 +652,17 @@ export class GeometryViewerApp {
         if (totalEl) totalEl.textContent = String(this.manifest.length);
         if (emptyEl) emptyEl.style.display = filtered.length === 0 ? 'inline' : 'none';
 
-        filtered.forEach((item) => {
-            const div = document.createElement('div');
-            const isActive = this.currentCase && this.currentCase.file === item.file;
-            div.style.cssText = `padding:8px;margin-bottom:5px;border-radius:4px;cursor:pointer;background:${isActive ? '#e3f2fd' : '#fafafa'};border:1px solid ${isActive ? '#90caf9' : '#ddd'};`;
-            let html = `<div style="font-weight:bold;font-size:13px;color:#333;">${item.name}</div>`;
-            if (this.mode === 'protocol' && item.app_id) {
-                html += `<div style="font-size:10px;color:#666;margin-top:2px;">app: ${item.app_id}</div>`;
+        let initialBatch = 120;
+        if (this.currentCase?.file) {
+            const activeIdx = filtered.findIndex((it) => it.file === this.currentCase.file);
+            if (activeIdx >= initialBatch) {
+                initialBatch = activeIdx + 40;
             }
-            if (Array.isArray(item.tags) && item.tags.length > 0) {
-                html += '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;">';
-                item.tags.forEach((tag) => {
-                    const prefix = tag.split(':')[0];
-                    const color = this.tagStyles[prefix] || '#607d8b';
-                    html += `<span style="font-size:10px;padding:2px 6px;border-radius:10px;background:${color};color:white;">${tag}</span>`;
-                });
-                html += '</div>';
-            }
-            div.innerHTML = html;
-            div.onclick = () => {
-                if (this.currentCase && this.currentCase.file === item.file) return;
-                const ref = { source: this.mode, id: item.id, file: item.file };
-                if (this.mode === 'protocol') ref.app_id = item.app_id;
-                this.currentCase = ref;
-                this.renderCaseList(document.getElementById('tag-filter')?.value?.toLowerCase() || '');
-                this.loadData();
-            };
-            listDiv.appendChild(div);
-        });
+        }
+        this._appendCaseBatch(listDiv, initialBatch);
+        if (this._activeCaseRow && typeof this._activeCaseRow.scrollIntoView === 'function') {
+            this._activeCaseRow.scrollIntoView({ block: 'nearest' });
+        }
     }
 
     _showError(msg) {
