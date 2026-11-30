@@ -1,0 +1,27 @@
+{
+  "$schema_version": "1.0",
+  "mode": "directory",
+  "profile": "sample-gallery",
+  "profiles": {
+    "sample-gallery": {
+      "label": "Sample Gallery",
+      "description": "Built-in neutral v2 canonical geometry samples (mesh, NURBS, frames, audit).",
+      "url_prefix": "/sample-data",
+      "manifest_path": "manifest.json",
+      "data_root": "./sample-data"
+    },
+    "mock-demo": {
+      "label": "Mock Fixtures",
+      "description": "Built-in parametric surface and moving-frame mock fixtures.",
+      "url_prefix": "/mock-data",
+      "manifest_path": "manifest.json",
+      "data_root": "./src/mock"
+    }
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8090,
+    "ingest_path": "/ingest",
+    "viewer_path": "/viewer"
+  }
+}
