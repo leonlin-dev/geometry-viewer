@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Viewer</title>
+</head>
+<body>
+    <div id="workspace-tab-strip" class="workspace-tab-strip">
+        <button type="button" class="workspace-tab active" data-tab="scene">3D Scene</button>
+        <div id="data-variant-toggle" class="data-variant-toggle" title="Switch data source profile (preserves current case when available)"></div>
+    </div>
+    <div id="app"></div>
+    <div id="info-panel" class="info-panel">
+        <h2 id="case-title" style="margin: 0 0 10px 0; font-size: 18px; color: #1a1a1a; border-bottom: 2px solid #3366ff; padding-bottom: 5px;">Select a Case</h2>
+        <input type="text" id="tag-filter" placeholder="Filter by tag (e.g. frames:rmf -archive)" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;" />
+        <div id="tag-cloud-header" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; margin-bottom: 6px; cursor: pointer; user-select: none; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; color: #555;">
+            <span><strong>Tags</strong> (<span id="tag-cloud-count">0</span>)</span>
+            <span id="tag-cloud-chevron" style="transition: transform 0.2s;">▶</span>
+        </div>
+        <div id="tag-cloud" style="margin-bottom: 10px; display: none; flex-wrap: wrap; gap: 5px;"></div>
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+            <input
+                type="search"
+                id="case-name-filter"
+                placeholder="Search case name or id..."
+                aria-label="Search by case name"
+                style="flex: 1; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;"
+            />
+            <button
+                type="button"
+                id="case-name-filter-clear"
+                title="Clear search"
+                aria-label="Clear case name search"
+                style="padding: 6px 10px; border: 1px solid #ccc; border-radius: 4px; background: #f5f5f5; cursor: pointer; font-size: 12px; color: #555;"
+            >×</button>
+        </div>
+        <div id="case-list-header" style="display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; margin-bottom: 4px; font-size: 12px; color: #555;">
+            <span><strong>Cases</strong> (<span id="case-list-count">0</span> / <span id="case-list-total">0</span>)</span>
+            <span id="case-name-filter-empty" style="display: none; font-size: 10px; color: #d32f2f;">no matches</span>
+        </div>
+        <div id="case-list" style="margin-bottom: 15px; min-height: 100px; flex: 1; max-height: 50vh; overflow-y: auto; border: 1px solid #eee; padding: 5px; border-radius: 4px; background: #fff;"></div>
+        <div id="case-description" style="margin: 0; font-size: 13px; line-height: 1.4; color: #4a4a4a; overflow-y: auto;">Loading gallery data...</div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* Drag & Drop Visual Overlay */
+.drag-drop-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drag-drop-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.drag-drop-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px dashed #2563eb;
+    border-radius: 16px;
+    padding: 48px 64px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    transform: scale(0.95);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.drag-drop-overlay.active .drag-drop-box {
+    transform: scale(1);
+}
+
+.drag-drop-icon {
+    font-size: 54px;
+    margin-bottom: 16px;
+}
+
+.drag-drop-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.drag-drop-desc {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.drag-drop-desc code {
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #0f172a;
+    font-family: monospace;
+}

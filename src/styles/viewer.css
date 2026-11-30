@@ -1,0 +1,180 @@
+/* Core workspace layout, tab strip, dynamic variant switcher, and info panel */
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #f5f7fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+#app {
+    width: 100vw;
+    height: calc(100vh - 48px);
+    position: relative;
+}
+
+/* Tweakpane Light Theme Overrides */
+:root {
+    --tp-base-background-color: rgba(255, 255, 255, 0.85);
+    --tp-base-shadow-color: rgba(0, 0, 0, 0.05);
+    --tp-button-background-color: rgba(0, 0, 0, 0.05);
+    --tp-button-background-color-active: rgba(0, 0, 0, 0.15);
+    --tp-button-background-color-focus: rgba(0, 0, 0, 0.1);
+    --tp-button-background-color-hover: rgba(0, 0, 0, 0.08);
+    --tp-button-foreground-color: #111;
+    --tp-container-background-color: rgba(255, 255, 255, 0.55);
+    --tp-container-background-color-active: rgba(255, 255, 255, 0.75);
+    --tp-container-background-color-focus: rgba(255, 255, 255, 0.65);
+    --tp-container-background-color-hover: rgba(255, 255, 255, 0.6);
+    --tp-container-foreground-color: #333;
+    --tp-input-background-color: rgba(0, 0, 0, 0.03);
+    --tp-input-background-color-active: rgba(0, 0, 0, 0.08);
+    --tp-input-background-color-focus: rgba(0, 0, 0, 0.05);
+    --tp-input-background-color-hover: rgba(0, 0, 0, 0.04);
+    --tp-input-foreground-color: #111;
+    --tp-label-foreground-color: #555;
+    --tp-monitor-background-color: rgba(0, 0, 0, 0.03);
+    --tp-monitor-foreground-color: #777;
+}
+
+.tp-dfwv {
+    top: 58px !important;
+    right: 16px !important;
+    margin: 0 !important;
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    z-index: 150;
+}
+
+/* Workspace Tab Strip */
+.workspace-tab-strip {
+    position: relative;
+    z-index: 200;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    padding: 0 16px;
+    gap: 4px;
+}
+
+.workspace-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    height: 100%;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.workspace-tab:hover {
+    color: #1976d2;
+    background: rgba(25, 118, 210, 0.04);
+}
+
+.workspace-tab.active {
+    color: #1976d2;
+    border-bottom-color: #1976d2;
+    background: rgba(25, 118, 210, 0.06);
+}
+
+/* Config-driven Dynamic Variant Switcher */
+.data-variant-toggle {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    align-self: center;
+    border: 1px solid #c8c8c8;
+    border-radius: 6px;
+    overflow-x: auto;
+    max-width: 60vw;
+    background: #f2f2f2;
+    height: 30px;
+}
+
+.variant-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #666;
+    padding: 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    user-select: none;
+    border-right: 1px solid #d5d5d5;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    background: #e8e8e8;
+    white-space: nowrap;
+}
+
+.variant-btn {
+    border: none;
+    background: transparent;
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 0 12px;
+    height: 100%;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+
+.variant-btn + .variant-btn {
+    border-left: 1px solid #d5d5d5;
+}
+
+.variant-btn:hover {
+    background: #e6e6e6;
+    color: #222;
+}
+
+.variant-btn.active {
+    background: #3366ff;
+    color: #fff;
+}
+
+/* Generic Left Case Inspector Panel */
+.info-panel {
+    position: absolute;
+    top: 64px;
+    left: 20px;
+    width: 340px;
+    max-height: calc(100vh - 88px);
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    box-sizing: border-box;
+}
+
+.workspace-panel-container {
+    display: none;
+    width: 100vw;
+    height: calc(100vh - 48px);
+    overflow: hidden;
+    background: #f5f7fa;
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: stretch;
+}
