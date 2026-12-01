@@ -101,6 +101,9 @@ export class GeometryViewerApp {
         this.workspace = null;
         this.ui = null;
         this.protocolSource = null;
+        this._galleryEpoch = 0;
+        this._caseLoadEpoch = 0;
+        this._switchPromise = null;
 
         if (this.mode === 'protocol') {
             this.protocolSource = new ProtocolSource(
@@ -337,7 +340,10 @@ export class GeometryViewerApp {
         const p = this.config.profiles?.[profileName];
         if (!p || profileName === this.activeDataProfile) return;
         this.activeDataProfile = profileName;
-        this._keepCaseRef = this.currentCase ? { ...this.currentCase } : null;
+        if (!this._keepCaseRef) {
+            this._keepCaseRef = this.currentCase ? { ...this.currentCase } : null;
+        }
+        this._caseLoadEpoch += 1;
         this.dataSourceBase = p.url_prefix;
         this.manifestPath = p.manifest_path || 'manifest.json';
 
@@ -353,18 +359,29 @@ export class GeometryViewerApp {
             window.history.replaceState(null, '', url);
         }
         this._updateVariantToggle();
-        await this.refreshGallery();
+        const run = this.refreshGallery();
+        this._switchPromise = run;
+        try {
+            await run;
+        } finally {
+            if (this._switchPromise === run) this._switchPromise = null;
+        }
     }
 
     async refreshGallery() {
+        const epoch = ++this._galleryEpoch;
+        const baseUrl = this.dataSourceBase;
+        const manifestPath = this.manifestPath;
         const keepRef = this._keepCaseRef || null;
-        this._keepCaseRef = null;
         try {
-            const response = await fetch(`${this.dataSourceBase}/${this.manifestPath}`);
+            const response = await fetch(`${baseUrl}/${manifestPath}`);
+            if (epoch !== this._galleryEpoch) return;
             if (!response.ok) {
-                throw new Error(`Manifest not found at ${this.dataSourceBase}/${this.manifestPath}`);
+                throw new Error(`Manifest not found at ${baseUrl}/${manifestPath}`);
             }
             const rawManifest = await response.json();
+            if (epoch !== this._galleryEpoch) return;
+            this._keepCaseRef = null;
             const activeAdapter = this.options.manifestAdapter || this.adapterRegistry.resolve({});
             this.manifest = activeAdapter.normalizeManifest(rawManifest);
 
@@ -383,6 +400,7 @@ export class GeometryViewerApp {
             if (this.ui) this.ui.updateManifest(this.manifest);
             if (this.currentCase) await this.loadData();
         } catch (error) {
+            if (epoch !== this._galleryEpoch) return;
             console.error('Initialization Error:', error);
             this._showError(error.message);
         }
@@ -407,13 +425,20 @@ export class GeometryViewerApp {
     async loadData() {
         if (this.mode === 'directory') {
             if (!this.currentCase) return;
+            const loadEpoch = ++this._caseLoadEpoch;
+            const galleryEpoch = this._galleryEpoch;
+            const baseUrl = this.dataSourceBase;
+            const caseRef = { ...this.currentCase };
             try {
-                const url = `${this.dataSourceBase}/${this.currentCase.file}`;
+                const url = `${baseUrl}/${caseRef.file}`;
                 const response = await fetch(url);
-                if (!response.ok) throw new Error(`Failed to fetch case: ${this.currentCase.file}`);
+                if (loadEpoch !== this._caseLoadEpoch || galleryEpoch !== this._galleryEpoch) return;
+                if (!response.ok) throw new Error(`Failed to fetch case: ${caseRef.file}`);
                 const jsonData = await response.json();
-                this._renderCaseIntoViewport(jsonData, this.currentCase.file);
+                if (loadEpoch !== this._caseLoadEpoch || galleryEpoch !== this._galleryEpoch) return;
+                this._renderCaseIntoViewport(jsonData, caseRef.file);
             } catch (error) {
+                if (loadEpoch !== this._caseLoadEpoch || galleryEpoch !== this._galleryEpoch) return;
                 console.error('Error loading directory data:', error);
             }
         } else {
