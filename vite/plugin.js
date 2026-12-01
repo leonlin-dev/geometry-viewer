@@ -317,11 +317,12 @@ export function geometryViewerVitePlugin(options = {}) {
         localOverlayPath: options.localOverlayPath,
         force: true
     };
-    const defaultExts = options.recordExtensions || ['.json'];
-    const defaultStrategy = options.manifestStrategy || 'static';
-
     const cfg = loadViewerConfig(loaderOpts);
     const runtimeCfg = getRuntimeConfig(loaderOpts);
+    const defaultExts = (Array.isArray(cfg.record_extensions) && cfg.record_extensions.length > 0)
+        ? cfg.record_extensions
+        : (options.recordExtensions || ['.json']);
+    const defaultStrategy = options.manifestStrategy || 'static';
 
     function mountBridge(server) {
         if (cfg.mode !== 'directory') {
